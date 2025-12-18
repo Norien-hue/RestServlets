@@ -67,7 +67,7 @@ public class PastelServlet extends HttpServlet {
      */
 
 
-    // POST - Crear nuevo pastel
+    // POST - Crea r nuevo pastel
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -76,10 +76,8 @@ public class PastelServlet extends HttpServlet {
         resp.setCharacterEncoding("UTF-8");
 
         try {
-            // Leer el cuerpo de la petición
             String json = leerBody(req);
 
-            // Convertir JSON a objeto
             Pastel nuevoPastel = JsonUtil.jsonToPastel(json);
 
             // Guardar en el repositorio
@@ -165,7 +163,6 @@ public class PastelServlet extends HttpServlet {
         }
     }
 
-    // Método auxiliar para leer el body de la petición
     private String leerBody(HttpServletRequest req) throws IOException {
         StringBuilder buffer = new StringBuilder();
         BufferedReader reader = req.getReader();

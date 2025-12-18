@@ -9,23 +9,19 @@ public class PastelRepository {
     private static PastelRepository instance;
     private Connection connection;
 
-    // Datos de conexión hardcodeados
     private static final String URL = "jdbc:postgresql://localhost:5433/Pasteles";
     private static final String USER = "postgres";
     private static final String PASSWORD = "DiosPutaContrasenaDeLosCojones";
 
-    // Singleton
     private PastelRepository() {
         try {
-            // Registrar el driver y crear la conexión
-            // no tengo ni idea de por que soy al unico pringado de la ruta (package en realidad) que le hace falta que especifique clase tiene que sacar de las jar de dentro de la carpeta de tomcat pero me he visto forzado a hacerlo
+            // no tengo ni idea de por que soy al unico pringado de la clase que no le funciona y tiene que poner ruta (package en realidad) que le hace falta que especifique clase tiene que sacar de las jar de dentro de la carpeta de tomcat pero me he visto forzado a hacerlo
             Class.forName("org.postgresql.Driver");
             connection = DriverManager.getConnection(URL, USER, PASSWORD);
 
-            // Crear tabla si no existe e insertar datos iniciales
             inicializarBaseDatos();
         } catch (ClassNotFoundException | SQLException e) {
-            throw new RuntimeException("Error al conectar a la base de datos", e);
+            throw new RuntimeException("Error al conectar a la base de datos:"+ e.getStackTrace().toString());
         }
     }
 
@@ -36,9 +32,9 @@ public class PastelRepository {
         return instance;
     }
 
+    //Sip hace lo que dice el nombre (si no existe la base de datos)
     private void inicializarBaseDatos() {
         try {
-            // Crear tabla si no existe
             String createTableSQL = """
                 CREATE TABLE IF NOT EXISTS pastel (
                     id SERIAL PRIMARY KEY,
@@ -55,17 +51,6 @@ public class PastelRepository {
                 // Verificar si la tabla está vacía
                 ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM pastel");
                 if (rs.next() && rs.getInt(1) == 0) {
-                    // Insertar datos iniciales
-                    String[] inserts = {
-                            "INSERT INTO pastel (nombre, sabor, precio, porciones) VALUES ('Tres Leches', 'Vainilla', 25.50, 12)",
-                            "INSERT INTO pastel (nombre, sabor, precio, porciones) VALUES ('Selva Negra', 'Chocolate', 30.00, 10)",
-                            "INSERT INTO pastel (nombre, sabor, precio, porciones) VALUES ('Red Velvet', 'Chocolate Rojo', 28.75, 14)",
-                            "INSERT INTO pastel (nombre, sabor, precio, porciones) VALUES ('Zanahoria', 'Especias', 22.00, 8)"
-                    };
-
-                    for (String insert : inserts) {
-                        stmt.executeUpdate(insert);
-                    }
                 }
             }
         } catch (SQLException e) {
